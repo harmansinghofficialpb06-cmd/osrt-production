@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | OSRT Group</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.min.css">
+  <style>
+    :root {
+      --admin-bg: #f4f6f9;
+      --admin-card: #ffffff;
+      --admin-text: #0f172a;
+      --admin-muted: #64748b;
+      --admin-border: #e5e7eb;
+      --admin-primary: #2563eb;
+      --admin-danger: #ef4444;
+      --admin-surface: #0b1a30;
+      --admin-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+    }
+
+    body { background: var(--admin-bg); margin: 0; padding: 0; color: var(--admin-text); }
+
+    .admin-app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .admin-sidebar {
+      background: linear-gradient(180deg, #0b1a30, #07101e);
+      color: #fff;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 14px;
+    }
+
+    .admin-brand .title { font-weight: 900; letter-spacing: 0.2px; }
+    .admin-brand .subtitle { font-size: 12px; color: rgba(255,255,255,0.70); margin-top: 2px; }
+
+    .admin-nav { display: grid; gap: 8px; margin-top: 14px; }
+    .admin-nav button {
+      width: 100%;
+      background: transparent;
+      color: rgba(255,255,255,0.88);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      padding: 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+    .admin-nav button .left { display: inline-flex; align-items: center; gap: 10px; }
+    .admin-nav button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18); }
+    .admin-nav button.active { background: rgba(37, 99, 235, 0.18); border-color: rgba(37, 99, 235, 0.55); }
+
+    .admin-sidebar-footer {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fff;
+      padding: 12px 14px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .logout-btn:hover { background: rgba(239, 68, 68, 0.22); }
+
+    .admin-main { display: grid; grid-template-rows: auto 1fr; }
+
+    .admin-topbar {
+      background: rgba(255,255,255,0.70);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--admin-border);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .sidebar-toggle {
+      display: none;
+      border: 1px solid var(--admin-border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.08);
+    }
+
+    .admin-page-title { margin: 0; font-size: 18px; font-weight: 900; }
+    .admin-page-subtitle { margin: 4px 0 0; color: var(--admin-muted); font-size: 13px; font-weight: 700; }
+
+    .admin-content {
+      padding: 22px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .cards-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+    }
+
+    .admin-card {
+      background: var(--admin-card);
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: var(--admin-shadow);
+      border: 1px solid rgba(229,231,235,0.75);
+    }
+
+    .admin-card h3 {
+      margin-top: 0;
+      color: #111827;
+      border-bottom: 1px solid rgba(229,231,235,0.9);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e5e7eb; font-size: 14px; vertical-align: top; }
+    th { background: #f8fafc; color: #475569; font-weight: 900; }
+
+    .delete-all {
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+      padding: 10px 12px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .delete-all:hover { background: rgba(239, 68, 68, 0.18); }
+
+    .upload-form input[type="file"] { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 12px; box-sizing: border-box; font-size: 14px; background: #fff; }
+    .upload-form .preview-wrap { margin-bottom: 12px; min-height: 0; }
+    .upload-form .preview-wrap img { max-width: 100%; max-height: 220px; border-radius: 12px; object-fit: contain; display: none; border: 1px solid #e5e7eb; background: #f8fafc; }
+    .upload-form .preview-wrap img.visible { display: block; }
+    .upload-form .hint { font-size: 13px; color: #64748b; margin: 0 0 12px; font-weight: 700; }
+
+    .upload-btn { width: 100%; background: var(--admin-primary); color: #fff; padding: 12px; border: none; border-radius: 12px; font-weight: 900; cursor: pointer; }
+    .upload-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .gallery-admin-list { margin-top: 22px; border-top: 1px solid #eef2f7; padding-top: 18px; }
+    .gallery-admin-list h4 { margin: 0 0 12px; font-size: 15px; color: #334155; font-weight: 900; }
+    .gallery-admin-empty { font-size: 14px; color: #94a3b8; margin: 0; font-weight: 700; }
+    .gallery-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+    .gallery-admin-item { position: relative; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; aspect-ratio: 1; background: #f1f5f9; }
+    .gallery-admin-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-admin-item .del-img { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border: none; border-radius: 10px; background: rgba(239, 68, 68, 0.92); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; padding: 0; line-height: 1; box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22); }
+    .gallery-admin-item .del-img:hover { background: #b91c1c; }
+
+    .client-drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      margin-bottom: 12px;
+    }
+    .client-drop-zone:hover,
+    .client-drop-zone.dragover {
+      border-color: var(--admin-primary);
+      background: #eff6ff;
+    }
+    .client-drop-zone input[type="file"] { display: none; }
+    .client-drop-zone .drop-label { font-size: 14px; font-weight: 800; color: #334155; margin: 0 0 6px; }
+    .client-drop-zone .drop-hint { font-size: 12px; color: #64748b; margin: 0; font-weight: 700; }
+
+    .client-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .client-admin-card {
+      position: relative;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.06);
+      height: 168px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .client-admin-card .logo-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #fff;
+    }
+    .client-admin-card .logo-wrap img {
+      max-width: 100%;
+      max-height: 88px;
+      object-fit: contain;
+      display: block;
+    }
+    .client-admin-card .client-admin-name {
+      margin: 0;
+      padding: 8px 10px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.25;
+      border-top: 1px solid #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .client-admin-card .del-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      padding: 0;
+      line-height: 1;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+      z-index: 2;
+    }
+    .client-admin-card .del-img:hover { background: #b91c1c; }
+
+    .field { display: grid; gap: 8px; margin-bottom: 12px; }
+    .field label { font-size: 13px; color: #475569; font-weight: 900; }
+    .field input[type="text"] { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; box-sizing: border-box; font-size: 14px; background: #fff; }
+    .field textarea { width: 100%; min-height: 88px; resize: vertical; padding: 12px; border: 1px solid #cbd5e1; border-radius: 12px; box-sizing: border-box; font-size: 14px; background: #fff; font-family: inherit; }
+
+    .award-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .award-admin-item { border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; background: #fff; }
+    .award-admin-item img { width: 100%; height: 104px; object-fit: cover; display: block; background: #f1f5f9; }
+    .award-admin-meta { padding: 12px 12px 12px; display: grid; gap: 4px; }
+    .award-admin-title { font-size: 13px; font-weight: 900; color: #0b1a30; margin: 0; line-height: 1.2; }
+    .award-admin-year { font-size: 12px; color: #64748b; margin: 0; font-weight: 800; }
+    .award-admin-desc { font-size: 12px; color: #475569; margin: 4px 0 0; line-height: 1.4; }
+    .award-admin-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .award-admin-actions button { border: 1px solid rgba(239,68,68,0.35); background: rgba(239,68,68,0.12); color: #b91c1c; border-radius: 12px; padding: 8px 10px; cursor: pointer; font-weight: 900; font-size: 12px; }
+    .award-admin-actions button:hover { background: rgba(239,68,68,0.18); }
+
+    .help-grid { display: grid; gap: 12px; }
+    .help-grid code { background: #f1f5f9; padding: 2px 6px; border-radius: 8px; }
+
+    @media (max-width: 980px) {
+      .admin-app { grid-template-columns: 1fr; }
+      .admin-sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; transform: translateX(-110%); transition: transform 0.2s ease; z-index: 100; }
+      .admin-sidebar.open { transform: translateX(0); }
+      .sidebar-toggle { display: inline-flex; align-items: center; gap: 8px; }
+      .admin-content { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    (function () {
+      fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok) window.location.href = 'admin.html';
+        })
+        .catch(function () {
+          window.location.href = 'admin.html';
+        });
+    })();
+  </script>
+
+  <div class="admin-app">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <div class="admin-brand">
+        <img src="osrt_logo.png" alt="OSRT Group" width="40" height="40" style="width:40px;height:40px;object-fit:contain;border-radius:10px;background:#fff;padding:4px;">
+        <div>
+          <div class="title">OSRT Admin</div>
+          <div class="subtitle">OSRT Group of Companies</div>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <button type="button" data-section="leads">
+          <span class="left"><i class="fa fa-inbox"></i> Leads</span>
+          <i class="fa fa-chevron-right" style="opacity:0.65"></i>
+        </button>
+        <button type="button" data-section="clients">
+          <span class="left"><i class="fa fa-handshake"></i> Clients</span>
+          <i class="fa fa-chevron-right" style="opacity:0.65"></i>
+        </button>
+        <button type="button" data-section="gallery">
+          <span class="left"><i class="fa fa-images"></i> Gallery</span>
+          <i class="fa fa-chevron-right" style="opacity:0.65"></i>
+        </button>
+        <button type="button" data-section="awards">
+          <span class="left"><i class="fa fa-award"></i> Awards</span>
+          <i class="fa fa-chevron-right" style="opacity:0.65"></i>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <button class="logout-btn" onclick="logout()"><i class="fa fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open menu">
+            <i class="fa fa-bars"></i> Menu
+          </button>
+          <div>
+            <p class="admin-page-title" id="pageTitle" style="margin:0;">Leads</p>
+            <p class="admin-page-subtitle" id="pageSubtitle" style="margin:0;">Recent form submissions from your website.</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;color:var(--admin-muted);font-weight:800;font-size:13px;">
+          <i class="fa fa-lock"></i> Admin session active
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <section class="section active" id="section-leads">
+          <div class="cards-grid">
+            <div class="admin-card">
+              <h3>
+                <span><i class="fa fa-inbox" style="margin-right:10px;color:var(--admin-primary)"></i>Recent Form Submissions</span>
+                <button class="delete-all" onclick="clearLeads()"><i class="fa fa-trash"></i> Clear All</button>
+              </h3>
+              <div style="overflow-x: auto;">
+                <table id="leadsTable">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Name</th>
+                      <th>Company</th>
+                      <th>Phone</th>
+                      <th>Message</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="section-clients">
+          <div class="cards-grid">
+            <div class="admin-card">
+              <h3><span><i class="fa fa-handshake" style="margin-right:10px;color:var(--admin-primary)"></i>Clients</span></h3>
+              <p style="font-size: 14px; color: var(--admin-muted); margin-bottom: 12px; font-weight: 700;">Upload client logos (PNG, JPG, JPEG, SVG, WEBP — max 5MB). They appear on the website automatically.</p>
+
+              <form class="upload-form" id="clientForm">
+                <div class="field">
+                  <label for="clientName">Company name</label>
+                  <input type="text" id="clientName" placeholder="e.g., Tata Steel" required>
+                </div>
+                <div class="field">
+                  <label for="clientWebsite">Website (optional)</label>
+                  <input type="text" id="clientWebsite" placeholder="https://example.com">
+                </div>
+                <div class="field">
+                  <label for="clientLogoFile">Logo upload</label>
+                  <div class="client-drop-zone" id="clientDropZone">
+                    <input type="file" id="clientLogoFile" name="logo" accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp" required>
+                    <p class="drop-label"><i class="fa fa-cloud-arrow-up"></i> Drag &amp; drop logo here</p>
+                    <p class="drop-hint">or click to browse · PNG, JPG, JPEG, SVG, WEBP · max 5MB</p>
+                  </div>
+                </div>
+                <div class="preview-wrap">
+                  <img id="clientLogoPreview" alt="Logo preview">
+                </div>
+                <button type="submit" class="upload-btn" id="clientSubmit">Add Client</button>
+              </form>
+              <p id="clientSuccess" style="color: #16a34a; font-size: 14px; display: none; margin-top: 10px; font-weight: 800;">Client added successfully!</p>
+              <p id="clientError" style="color: #b91c1c; font-size: 14px; display: none; margin-top: 10px; font-weight: 800;"></p>
+
+              <div class="gallery-admin-list">
+                <h4>Clients on the website</h4>
+                <p id="clientAdminEmpty" class="gallery-admin-empty">Loading clients…</p>
+                <div class="client-admin-grid" id="clientAdminGrid" hidden></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="section-gallery">
+          <div class="cards-grid">
+            <div class="admin-card">
+              <h3><span><i class="fa fa-images" style="margin-right:10px;color:var(--admin-primary)"></i>Gallery Management</span></h3>
+              <p style="font-size: 14px; color: var(--admin-muted); margin-bottom: 12px; font-weight: 700;">Add or remove photos for the public Gallery page. Files are saved on the server (see <code>uploads/</code>).</p>
+              <form class="upload-form" id="galleryForm">
+                <input type="file" id="galleryImage" name="galleryImage" accept="image/*" required>
+                <p class="hint">JPEG, PNG, or WebP. Max ~20MB per file.</p>
+                <div class="preview-wrap">
+                  <img id="galleryPreview" alt="Selected preview">
+                </div>
+                <button type="submit" class="upload-btn" id="gallerySubmit">Add to Gallery</button>
+              </form>
+              <p id="uploadSuccess" style="color: #16a34a; font-size: 14px; display: none; margin-top: 10px; font-weight: 800;">Image added successfully!</p>
+              <p id="uploadError" style="color: #b91c1c; font-size: 14px; display: none; margin-top: 10px; font-weight: 800;"></p>
+
+              <div class="gallery-admin-list">
+                <h4>Images on the Gallery page</h4>
+                <p id="galleryAdminEmpty" class="gallery-admin-empty">Loading gallery…</p>
+                <div class="gallery-admin-grid" id="galleryAdminGrid" hidden></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="section-awards">
+          <div class="cards-grid">
+            <div class="admin-card">
+              <h3><span><i class="fa fa-award" style="margin-right:10px;color:var(--admin-primary)"></i>Awards Management</span></h3>
+              <p style="font-size: 14px; color: var(--admin-muted); margin-bottom: 12px; font-weight: 700;">Add or remove award cards shown on the home page. Upload an image and enter a title/year.</p>
+
+              <form class="upload-form" id="awardForm">
+                <div class="field">
+                  <label for="awardTitle">Award title</label>
+                  <input type="text" id="awardTitle" name="awardTitle" placeholder="e.g., Safety Excellence" required>
+                </div>
+                <div class="field">
+                  <label for="awardYear">Year (optional)</label>
+                  <input type="text" id="awardYear" name="awardYear" placeholder="e.g., 2025">
+                </div>
+                <div class="field">
+                  <label for="awardDescription">Description</label>
+                  <textarea id="awardDescription" name="awardDescription" placeholder="Write short details shown on the left side of the award slide..." required></textarea>
+                </div>
+                <input type="file" id="awardImage" name="awardImage" accept="image/*" required>
+                <p class="hint">JPEG, PNG, or WebP. Max ~20MB per file.</p>
+                <div class="preview-wrap">
+                  <img id="awardPreview" alt="Selected preview">
+                </div>
+                <button type="submit" class="upload-btn" id="awardSubmit">Add Award</button>
+              </form>
+              <p id="awardSuccess" style="color: #16a34a; font-size: 14px; display: none; margin-top: 10px; font-weight: 800;">Award added successfully!</p>
+              <p id="awardError" style="color: #b91c1c; font-size: 14px; display: none; margin-top: 10px; font-weight: 800;"></p>
+
+              <div class="gallery-admin-list">
+                <h4>Awards on the home page</h4>
+                <p id="awardAdminEmpty" class="gallery-admin-empty">Loading awards…</p>
+                <div class="award-admin-grid" id="awardAdminGrid" hidden></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sidebar = document.getElementById('adminSidebar');
+      var toggle = document.getElementById('sidebarToggle');
+      var navButtons = Array.prototype.slice.call(document.querySelectorAll('.admin-nav button[data-section]'));
+      var titleEl = document.getElementById('pageTitle');
+      var subtitleEl = document.getElementById('pageSubtitle');
+
+      var SECTION_META = {
+        leads: { title: 'Leads', subtitle: 'Recent form submissions from your website.' },
+        clients: { title: 'Clients', subtitle: 'Manage client logos shown on the website.' },
+        gallery: { title: 'Gallery', subtitle: 'Add and remove photos for the public gallery.' },
+        awards: { title: 'Awards', subtitle: 'Manage award cards shown on the home page.' },
+      };
+
+      function setSidebarOpen(open) {
+        if (!sidebar) return;
+        sidebar.classList.toggle('open', !!open);
+      }
+
+      function setActiveSection(key) {
+        var meta = SECTION_META[key] || SECTION_META.leads;
+        titleEl.textContent = meta.title;
+        subtitleEl.textContent = meta.subtitle;
+
+        navButtons.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-section') === key);
+        });
+
+        var sections = Array.prototype.slice.call(document.querySelectorAll('.section'));
+        sections.forEach(function (s) {
+          s.classList.toggle('active', s.id === 'section-' + key);
+        });
+
+        // Lazy-load data when a section is opened
+        if (key === 'leads') loadLeads();
+        if (key === 'clients') loadClientsAdminList();
+        if (key === 'gallery') loadGalleryAdminList();
+        if (key === 'awards') loadAwardsAdminList();
+
+        setSidebarOpen(false);
+      }
+
+      function getSectionFromHash() {
+        var raw = (window.location.hash || '').replace('#', '').trim();
+        return raw && SECTION_META[raw] ? raw : 'leads';
+      }
+
+      navButtons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var key = b.getAttribute('data-section') || 'overview';
+          window.location.hash = key;
+          setActiveSection(key);
+        });
+      });
+
+      window.addEventListener('hashchange', function () {
+        setActiveSection(getSectionFromHash());
+      });
+
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          setSidebarOpen(!sidebar.classList.contains('open'));
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (!sidebar) return;
+        if (!sidebar.classList.contains('open')) return;
+        if (sidebar.contains(e.target) || (toggle && toggle.contains(e.target))) return;
+        setSidebarOpen(false);
+      });
+
+      setActiveSection(getSectionFromHash());
+    })();
+
+    function logout() {
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).finally(function () {
+        window.location.href = 'admin.html';
+      });
+    }
+
+    function loadLeads() {
+      var tbody = document.querySelector('#leadsTable tbody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading…</td></tr>';
+
+      fetch('/api/leads', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (r.status === 401) {
+            window.location.href = 'admin.html';
+            return null;
+          }
+          return r.json();
+        })
+        .then(function (contacts) {
+          if (!contacts) return;
+          tbody.innerHTML = '';
+          if (contacts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No submissions found.</td></tr>';
+            return;
+          }
+          contacts.forEach(function (lead) {
+            var tr = document.createElement('tr');
+            var tdDate = document.createElement('td');
+            tdDate.textContent = lead.created_at ? new Date(lead.created_at).toLocaleString() : '—';
+            var tdName = document.createElement('td');
+            var strong = document.createElement('strong');
+            strong.textContent = lead.name || '';
+            tdName.appendChild(strong);
+            tdName.appendChild(document.createElement('br'));
+            var small = document.createElement('small');
+            small.textContent = lead.email || '';
+            tdName.appendChild(small);
+            var tdCo = document.createElement('td');
+            tdCo.textContent = lead.company || '—';
+            var tdPh = document.createElement('td');
+            tdPh.textContent = lead.phone || '';
+            var tdMsg = document.createElement('td');
+            tdMsg.style.maxWidth = '200px';
+            tdMsg.style.whiteSpace = 'nowrap';
+            tdMsg.style.overflow = 'hidden';
+            tdMsg.style.textOverflow = 'ellipsis';
+            tdMsg.title = lead.message || '';
+            tdMsg.textContent = lead.message || '';
+            tr.appendChild(tdDate);
+            tr.appendChild(tdName);
+            tr.appendChild(tdCo);
+            tr.appendChild(tdPh);
+            tr.appendChild(tdMsg);
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(function () {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#c0392b;">Could not load leads. Use <strong>npm start</strong> and open the dashboard at http://localhost:3000/dashboard.html</td></tr>';
+        });
+    }
+
+    function clearLeads() {
+      if (!confirm('Are you sure you want to delete all form submissions?')) return;
+      fetch('/api/leads', { method: 'DELETE', credentials: 'same-origin' })
+        .then(function (r) {
+          if (r.status === 401) {
+            window.location.href = 'admin.html';
+            return;
+          }
+          loadLeads();
+        })
+        .catch(function () {
+          alert('Could not clear leads.');
+        });
+    }
+
+    var galleryInput = document.getElementById('galleryImage');
+    var galleryPreview = document.getElementById('galleryPreview');
+    var uploadError = document.getElementById('uploadError');
+
+    function showUploadError(text) {
+      uploadError.textContent = text;
+      uploadError.style.display = 'block';
+      setTimeout(function () {
+        uploadError.style.display = 'none';
+      }, 5000);
+    }
+
+    function loadGalleryAdminList() {
+      var grid = document.getElementById('galleryAdminGrid');
+      var empty = document.getElementById('galleryAdminEmpty');
+      grid.innerHTML = '';
+
+      fetch('/api/gallery', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('bad');
+          return r.json();
+        })
+        .then(function (list) {
+          if (!list.length) {
+            empty.textContent = 'No photos on the gallery yet. Add one above.';
+            empty.style.display = 'block';
+            grid.hidden = true;
+            return;
+          }
+          empty.textContent = '';
+          empty.style.display = 'none';
+          grid.hidden = false;
+
+          list.forEach(function (entry) {
+            if (!entry || !entry.src) return;
+            var item = document.createElement('div');
+            item.className = 'gallery-admin-item';
+            var img = document.createElement('img');
+            img.src = entry.src;
+            img.alt = entry.alt || 'Gallery image';
+            img.loading = 'lazy';
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'del-img';
+            del.setAttribute('aria-label', 'Remove from gallery');
+            del.innerHTML = '<i class="fa fa-trash-alt"></i>';
+            var id = entry.id;
+            del.addEventListener('click', function () {
+              if (!confirm('Remove this photo from the public gallery?')) return;
+              fetch('/api/gallery/' + id, { method: 'DELETE', credentials: 'same-origin' })
+                .then(function (r) {
+                  if (r.status === 401) {
+                    window.location.href = 'admin.html';
+                    return;
+                  }
+                  if (!r.ok) throw new Error();
+                  loadGalleryAdminList();
+                })
+                .catch(function () {
+                  alert('Could not delete image.');
+                });
+            });
+            item.appendChild(img);
+            item.appendChild(del);
+            grid.appendChild(item);
+          });
+        })
+        .catch(function () {
+          empty.textContent = 'Could not load gallery. Is the server running (npm start)?';
+          empty.style.display = 'block';
+          grid.hidden = true;
+        });
+    }
+
+    galleryInput.addEventListener('change', function () {
+      galleryPreview.classList.remove('visible');
+      galleryPreview.removeAttribute('src');
+      var file = galleryInput.files && galleryInput.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        galleryPreview.src = reader.result;
+        galleryPreview.classList.add('visible');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('galleryForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var file = galleryInput.files && galleryInput.files[0];
+      if (!file || !file.type.startsWith('image/')) {
+        showUploadError('Please choose an image file.');
+        return;
+      }
+
+      var submitBtn = document.getElementById('gallerySubmit');
+      submitBtn.disabled = true;
+
+      var fd = new FormData();
+      fd.append('image', file);
+      var altLabel = file.name ? file.name.replace(/\.[^/.]+$/, '') : 'Uploaded photo';
+      fd.append('alt', altLabel);
+
+      fetch('/api/gallery', { method: 'POST', credentials: 'same-origin', body: fd })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var data = {};
+            try {
+              data = t ? JSON.parse(t) : {};
+            } catch (_e) {
+              data = { error: t || ('HTTP ' + r.status) };
+            }
+            return { ok: r.ok, status: r.status, data: data };
+          });
+        })
+        .then(function (result) {
+          if (result.status === 401) {
+            window.location.href = 'admin.html';
+            return;
+          }
+          if (!result.ok) {
+            showUploadError((result.data && result.data.error) || 'Upload failed.');
+            return;
+          }
+          galleryInput.value = '';
+          galleryPreview.classList.remove('visible');
+          galleryPreview.removeAttribute('src');
+          var msg = document.getElementById('uploadSuccess');
+          msg.style.display = 'block';
+          setTimeout(function () {
+            msg.style.display = 'none';
+          }, 3000);
+          loadGalleryAdminList();
+        })
+        .catch(function (err) {
+          if (window.location && window.location.protocol === 'file:') {
+            showUploadError('Open this dashboard via http://localhost:3000/dashboard.html (not as a file).');
+            return;
+          }
+          showUploadError('Upload failed: ' + ((err && err.message) || 'Network error'));
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+        });
+    });
+
+    // initial data load handled by section switcher
+
+    // --- Clients admin ---
+    var clientError = document.getElementById('clientError');
+    var clientLogoInput = document.getElementById('clientLogoFile');
+    var clientLogoPreview = document.getElementById('clientLogoPreview');
+    var clientDropZone = document.getElementById('clientDropZone');
+    var clientSelectedFile = null;
+
+    function showClientLogoPreview(file) {
+      clientLogoPreview.classList.remove('visible');
+      clientLogoPreview.removeAttribute('src');
+      if (!file || !file.type.startsWith('image/')) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        clientLogoPreview.src = reader.result;
+        clientLogoPreview.classList.add('visible');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setClientLogoFile(file) {
+      if (!file) return;
+      var allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml', 'image/webp'];
+      if (allowed.indexOf(file.type) === -1) {
+        showClientError('Please choose PNG, JPG, JPEG, SVG, or WEBP.');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showClientError('Logo file is too large. Maximum size is 5MB.');
+        return;
+      }
+      clientSelectedFile = file;
+      try {
+        var dt = new DataTransfer();
+        dt.items.add(file);
+        clientLogoInput.files = dt.files;
+      } catch (_e) {
+        /* DataTransfer not supported — FormData will use clientSelectedFile */
+      }
+      showClientLogoPreview(file);
+    }
+
+    clientLogoInput.addEventListener('change', function () {
+      var file = clientLogoInput.files && clientLogoInput.files[0];
+      if (file) setClientLogoFile(file);
+    });
+
+    clientDropZone.addEventListener('click', function () {
+      clientLogoInput.click();
+    });
+
+    ['dragenter', 'dragover'].forEach(function (evt) {
+      clientDropZone.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        clientDropZone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (evt) {
+      clientDropZone.addEventListener(evt, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        clientDropZone.classList.remove('dragover');
+      });
+    });
+    clientDropZone.addEventListener('drop', function (e) {
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) setClientLogoFile(file);
+    });
+
+    function showClientError(text) {
+      clientError.textContent = text;
+      clientError.style.display = 'block';
+      setTimeout(function () {
+        clientError.style.display = 'none';
+      }, 5000);
+    }
+
+    function loadClientsAdminList() {
+      var grid = document.getElementById('clientAdminGrid');
+      var empty = document.getElementById('clientAdminEmpty');
+      grid.innerHTML = '';
+
+      fetch('/api/clients', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('bad');
+          return r.json();
+        })
+        .then(function (list) {
+          if (!list.length) {
+            empty.textContent = 'No clients yet. Add one above.';
+            empty.style.display = 'block';
+            grid.hidden = true;
+            return;
+          }
+          empty.textContent = '';
+          empty.style.display = 'none';
+          grid.hidden = false;
+
+          list.forEach(function (entry) {
+            if (!entry || !entry.logoPath) return;
+            var item = document.createElement('div');
+            item.className = 'client-admin-card';
+
+            var logoWrap = document.createElement('div');
+            logoWrap.className = 'logo-wrap';
+            var img = document.createElement('img');
+            img.src = entry.logoPath;
+            img.alt = entry.name || 'Client logo';
+            img.loading = 'lazy';
+            logoWrap.appendChild(img);
+
+            var nameEl = document.createElement('p');
+            nameEl.className = 'client-admin-name';
+            nameEl.textContent = entry.name || 'Client';
+            nameEl.title = entry.name || '';
+
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'del-img';
+            del.setAttribute('aria-label', 'Remove client');
+            del.innerHTML = '<i class="fa fa-trash-alt"></i>';
+            var id = entry.id;
+            del.addEventListener('click', function () {
+              if (!confirm('Remove this client?')) return;
+              fetch('/api/clients/' + id, { method: 'DELETE', credentials: 'same-origin' })
+                .then(function (r) {
+                  if (r.status === 401) {
+                    window.location.href = 'admin.html';
+                    return;
+                  }
+                  if (!r.ok) throw new Error();
+                  loadClientsAdminList();
+                })
+                .catch(function () {
+                  alert('Could not delete client.');
+                });
+            });
+
+            item.appendChild(logoWrap);
+            item.appendChild(nameEl);
+            item.appendChild(del);
+            grid.appendChild(item);
+          });
+        })
+        .catch(function () {
+          empty.textContent = 'Could not load clients. Is the server running (npm start)?';
+          empty.style.display = 'block';
+          grid.hidden = true;
+        });
+    }
+
+    document.getElementById('clientForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = (document.getElementById('clientName').value || '').trim();
+      var website = (document.getElementById('clientWebsite').value || '').trim();
+      var file =
+        (clientLogoInput.files && clientLogoInput.files[0]) || clientSelectedFile;
+      if (!name) return showClientError('Please enter a company name.');
+      if (!file) return showClientError('Please upload a logo image.');
+
+      var submitBtn = document.getElementById('clientSubmit');
+      submitBtn.disabled = true;
+
+      var fd = new FormData();
+      fd.append('name', name);
+      fd.append('website', website);
+      fd.append('logo', file);
+
+      fetch('/api/clients', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: fd,
+      })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var data = {};
+            try {
+              data = t ? JSON.parse(t) : {};
+            } catch (_e) {
+              data = { error: t || ('HTTP ' + r.status) };
+            }
+            return { ok: r.ok, status: r.status, data: data };
+          });
+        })
+        .then(function (result) {
+          if (result.status === 401) {
+            window.location.href = 'admin.html';
+            return;
+          }
+          if (!result.ok) {
+            showClientError((result.data && result.data.error) || 'Add client failed.');
+            return;
+          }
+          document.getElementById('clientName').value = '';
+          document.getElementById('clientWebsite').value = '';
+          clientLogoInput.value = '';
+          clientSelectedFile = null;
+          clientLogoPreview.classList.remove('visible');
+          clientLogoPreview.removeAttribute('src');
+          var msg = document.getElementById('clientSuccess');
+          msg.style.display = 'block';
+          setTimeout(function () { msg.style.display = 'none'; }, 3000);
+          loadClientsAdminList();
+        })
+        .catch(function (err) {
+          showClientError('Add client failed: ' + ((err && err.message) || 'Network error'));
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+        });
+    });
+
+    // --- Awards admin ---
+    var awardInput = document.getElementById('awardImage');
+    var awardPreview = document.getElementById('awardPreview');
+    var awardError = document.getElementById('awardError');
+
+    function showAwardError(text) {
+      awardError.textContent = text;
+      awardError.style.display = 'block';
+      setTimeout(function () {
+        awardError.style.display = 'none';
+      }, 5000);
+    }
+
+    function loadAwardsAdminList() {
+      var grid = document.getElementById('awardAdminGrid');
+      var empty = document.getElementById('awardAdminEmpty');
+      grid.innerHTML = '';
+
+      fetch('/api/awards', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('bad');
+          return r.json();
+        })
+        .then(function (list) {
+          if (!list.length) {
+            empty.textContent = 'No awards yet. Add one above.';
+            empty.style.display = 'block';
+            grid.hidden = true;
+            return;
+          }
+          empty.textContent = '';
+          empty.style.display = 'none';
+          grid.hidden = false;
+
+          list.forEach(function (entry) {
+            if (!entry) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'award-admin-item';
+
+            var img = document.createElement('img');
+            img.src = entry.imageSrc || '';
+            img.alt = entry.title || 'Award';
+            img.loading = 'lazy';
+
+            var meta = document.createElement('div');
+            meta.className = 'award-admin-meta';
+            var t = document.createElement('p');
+            t.className = 'award-admin-title';
+            t.textContent = entry.title || 'Award';
+            var y = document.createElement('p');
+            y.className = 'award-admin-year';
+            y.textContent = entry.year || '';
+            var d = document.createElement('p');
+            d.className = 'award-admin-desc';
+            d.textContent = entry.description || '';
+
+            var actions = document.createElement('div');
+            actions.className = 'award-admin-actions';
+            var del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = 'Delete';
+            var id = entry.id;
+            del.addEventListener('click', function () {
+              if (!confirm('Delete this award?')) return;
+              fetch('/api/awards/' + id, { method: 'DELETE', credentials: 'same-origin' })
+                .then(function (r) {
+                  if (r.status === 401) {
+                    window.location.href = 'admin.html';
+                    return;
+                  }
+                  if (!r.ok) throw new Error();
+                  loadAwardsAdminList();
+                })
+                .catch(function () {
+                  alert('Could not delete award.');
+                });
+            });
+            actions.appendChild(del);
+
+            meta.appendChild(t);
+            meta.appendChild(y);
+            meta.appendChild(d);
+            meta.appendChild(actions);
+
+            wrap.appendChild(img);
+            wrap.appendChild(meta);
+            grid.appendChild(wrap);
+          });
+        })
+        .catch(function () {
+          empty.textContent = 'Could not load awards. Is the server running (npm start)?';
+          empty.style.display = 'block';
+          grid.hidden = true;
+        });
+    }
+
+    awardInput.addEventListener('change', function () {
+      awardPreview.classList.remove('visible');
+      awardPreview.removeAttribute('src');
+      var file = awardInput.files && awardInput.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        awardPreview.src = reader.result;
+        awardPreview.classList.add('visible');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('awardForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var file = awardInput.files && awardInput.files[0];
+      if (!file || !file.type.startsWith('image/')) {
+        showAwardError('Please choose an image file.');
+        return;
+      }
+      var title = (document.getElementById('awardTitle').value || '').trim();
+      var year = (document.getElementById('awardYear').value || '').trim();
+      var description = (document.getElementById('awardDescription').value || '').trim();
+      if (!title) {
+        showAwardError('Please enter an award title.');
+        return;
+      }
+      if (!description) {
+        showAwardError('Please enter an award description.');
+        return;
+      }
+
+      var submitBtn = document.getElementById('awardSubmit');
+      submitBtn.disabled = true;
+
+      var fd = new FormData();
+      fd.append('image', file);
+      fd.append('title', title);
+      fd.append('year', year);
+      fd.append('description', description);
+
+      fetch('/api/awards', { method: 'POST', credentials: 'same-origin', body: fd })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var data = {};
+            try {
+              data = t ? JSON.parse(t) : {};
+            } catch (_e) {
+              data = { error: t || ('HTTP ' + r.status) };
+            }
+            return { ok: r.ok, status: r.status, data: data };
+          });
+        })
+        .then(function (result) {
+          if (result.status === 401) {
+            window.location.href = 'admin.html';
+            return;
+          }
+          if (!result.ok) {
+            showAwardError((result.data && result.data.error) || 'Upload failed.');
+            return;
+          }
+          document.getElementById('awardTitle').value = '';
+          document.getElementById('awardYear').value = '';
+          document.getElementById('awardDescription').value = '';
+          awardInput.value = '';
+          awardPreview.classList.remove('visible');
+          awardPreview.removeAttribute('src');
+          var msg = document.getElementById('awardSuccess');
+          msg.style.display = 'block';
+          setTimeout(function () {
+            msg.style.display = 'none';
+          }, 3000);
+          loadAwardsAdminList();
+        })
+        .catch(function (err) {
+          if (window.location && window.location.protocol === 'file:') {
+            showAwardError('Open this dashboard via http://localhost:3000/dashboard.html (not as a file).');
+            return;
+          }
+          showAwardError('Upload failed: ' + ((err && err.message) || 'Network error'));
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+        });
+    });
+
+  </script>
+</body>
+</html>

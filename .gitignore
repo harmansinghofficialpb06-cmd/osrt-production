@@ -1,0 +1,8 @@
+node_modules/
+.env
+.DS_Store
+logs/
+*.log
+data/site.db
+data/site.db-wal
+data/site.db-shm
